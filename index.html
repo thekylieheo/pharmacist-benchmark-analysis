@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>릴리약사 벤치마크 분석 — 나만의 경쟁 우위 전략</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&display=swap');
+
+  :root {
+    --primary: #E040FB;
+    --secondary: #7C4DFF;
+    --accent: #00E5FF;
+    --rival: #FF6D00;
+    --me: #00E676;
+    --bg: #0A0A1A;
+    --card: rgba(255,255,255,0.06);
+    --card-border: rgba(255,255,255,0.1);
+    --text: #E0E0E0;
+    --text-bright: #FFFFFF;
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    font-family: 'Noto Sans KR', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    overflow-x: hidden;
+    line-height: 1.7;
+  }
+
+  /* Animated Background */
+  .bg-orbs {
+    position: fixed; top:0; left:0; width:100%; height:100%;
+    z-index: 0; pointer-events: none;
+  }
+  .orb {
+    position: absolute; border-radius: 50%; filter: blur(80px); opacity: 0.15;
+    animation: orbFloat 20s ease-in-out infinite;
+  }
+  .orb:nth-child(1) { width:500px; height:500px; background:var(--primary); top:-10%; left:-10%; animation-delay:0s; }
+  .orb:nth-child(2) { width:400px; height:400px; background:var(--secondary); top:40%; right:-5%; animation-delay:-7s; }
+  .orb:nth-child(3) { width:350px; height:350px; background:var(--accent); bottom:-5%; left:30%; animation-delay:-14s; }
+  .orb:nth-child(4) { width:300px; height:300px; background:var(--me); top:20%; left:50%; animation-delay:-3s; }
+
+  @keyframes orbFloat {
+    0%,100% { transform: translate(0,0) scale(1); }
+    25% { transform: translate(30px,-40px) scale(1.1); }
+    50% { transform: translate(-20px,30px) scale(0.95); }
+    75% { transform: translate(40px,20px) scale(1.05); }
+  }
+
+  .container { max-width:1100px; margin:0 auto; padding:0 20px; position:relative; z-index:1; }
+
+  /* Hero */
+  .hero {
+    min-height:100vh; display:flex; align-items:center; justify-content:center;
+    text-align:center; padding:60px 20px;
+  }
+  .hero-content { max-width:800px; }
+  .hero .badge {
+    display:inline-block; padding:8px 24px; border-radius:50px;
+    background: linear-gradient(135deg, var(--primary), var(--secondary));
+    font-size:0.85rem; font-weight:700; color:#fff; margin-bottom:24px;
+    letter-spacing:1px; text-transform:uppercase;
+  }
+  .hero h1 {
+    font-size: clamp(2rem,5vw,3.5rem); font-weight:900; color:var(--text-bright);
+    line-height:1.3; margin-bottom:20px;
+  }
+  .hero h1 .highlight-rival { color:var(--rival); }
+  .hero h1 .highlight-me { color:var(--me); }
+  .hero p { font-size:1.15rem; color:rgba(255,255,255,0.6); max-width:600px; margin:0 auto 30px; }
+  .hero-tags { display:flex; gap:12px; justify-content:center; flex-wrap:wrap; }
+  .hero-tag {
+    padding:8px 18px; border-radius:30px; font-size:0.85rem; font-weight:500;
+    border:1px solid var(--card-border); background:var(--card);
+  }
+  .hero-tag.rival { border-color:var(--rival); color:var(--rival); }
+  .hero-tag.me { border-color:var(--me); color:var(--me); }
+
+  /* Section */
+  section { padding:80px 0; }
+  .section-label {
+    display:inline-block; padding:6px 18px; border-radius:30px; font-size:0.75rem;
+    font-weight:700; letter-spacing:2px; text-transform:uppercase; margin-bottom:16px;
+    background: linear-gradient(135deg, var(--primary), var(--secondary));
+    color:#fff;
+  }
+  .section-title {
+    font-size: clamp(1.6rem,4vw,2.5rem); font-weight:900; color:var(--text-bright);
+    margin-bottom:16px; line-height:1.3;
+  }
+  .section-desc { font-size:1rem; color:rgba(255,255,255,0.5); margin-bottom:40px; max-width:700px; }
+
+  /* Cards */
+  .card {
+    background: var(--card); border:1px solid var(--card-border);
+    border-radius:20px; padding:32px; backdrop-filter:blur(10px);
+    transition: transform 0.3s, border-color 0.3s;
+  }
+  .card:hover { transform:translateY(-4px); border-color:rgba(255,255,255,0.2); }
+
+  /* Rival Profile */
+  .profile-grid { display:grid; grid-template-columns:1fr 1fr; gap:24px; margin-bottom:40px; }
+  .profile-card { text-align:center; }
+  .profile-card .avatar {
+    width:100px; height:100px; border-radius:50%; margin:0 auto 16px;
+    display:flex; align-items:center; justify-content:center;
+    font-size:2.5rem; font-weight:900;
+  }
+  .profile-card.rival .avatar { background: linear-gradient(135deg, var(--rival), #FF9100); color:#fff; }
+  .profile-card.me .avatar { background: linear-gradient(135deg, var(--me), var(--accent)); color:#0A0A1A; }
+  .profile-card .name { font-size:1.3rem; font-weight:900; color:var(--text-bright); margin-bottom:4px; }
+  .profile-card .handle { font-size:0.9rem; color:rgba(255,255,255,0.4); margin-bottom:12px; }
+  .profile-card .tagline {
+    display:inline-block; padding:6px 16px; border-radius:20px;
+    font-size:0.8rem; font-weight:700;
+  }
+  .profile-card.rival .tagline { background:rgba(255,109,0,0.15); color:var(--rival); }
+  .profile-card.me .tagline { background:rgba(0,230,118,0.15); color:var(--me); }
+
+  .stats-row { display:grid; grid-template-columns: repeat(auto-fit, minmax(140px,1fr)); gap:16px; margin-top:20px; }
+  .stat-item { text-align:center; padding:16px; background:var(--card); border-radius:14px; border:1px solid var(--card-border); }
+  .stat-value { font-size:1.5rem; font-weight:900; }
+  .stat-value.rival-c { color:var(--rival); }
+  .stat-label { font-size:0.75rem; color:rgba(255,255,255,0.4); margin-top:4px; }
+
+  /* Advantage Cards */
+  .adv-grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(320px,1fr)); gap:24px; }
+  .adv-card {
+    background: var(--card); border:1px solid var(--card-border);
+    border-radius:20px; padding:32px; position:relative; overflow:hidden;
+    transition: transform 0.3s, border-color 0.3s;
+  }
+  .adv-card:hover { transform:translateY(-4px); border-color:var(--me); }
+  .adv-card .adv-num {
+    position:absolute; top:16px; right:20px; font-size:3rem; font-weight:900;
+    color:rgba(0,230,118,0.08); line-height:1;
+  }
+  .adv-card .adv-icon { font-size:2.2rem; margin-bottom:16px; }
+  .adv-card h3 { font-size:1.2rem; font-weight:900; color:var(--me); margin-bottom:10px; }
+  .adv-card p { font-size:0.9rem; color:rgba(255,255,255,0.6); line-height:1.7; }
+  .adv-card .rival-gap {
+    margin-top:16px; padding:12px 16px; background:rgba(255,109,0,0.08);
+    border-radius:12px; border-left:3px solid var(--rival);
+    font-size:0.8rem; color:rgba(255,255,255,0.5);
+  }
+  .adv-card .rival-gap strong { color:var(--rival); }
+
+  /* Comparison Table */
+  .compare-table { width:100%; border-collapse:separate; border-spacing:0 8px; }
+  .compare-table th {
+    padding:14px 20px; text-align:left; font-size:0.75rem; font-weight:700;
+    text-transform:uppercase; letter-spacing:1px; color:rgba(255,255,255,0.4);
+  }
+  .compare-table th:nth-child(2) { color:var(--rival); text-align:center; }
+  .compare-table th:nth-child(3) { color:var(--me); text-align:center; }
+  .compare-table td {
+    padding:16px 20px; background:var(--card); font-size:0.9rem;
+    border-top:1px solid var(--card-border); border-bottom:1px solid var(--card-border);
+  }
+  .compare-table td:first-child {
+    border-left:1px solid var(--card-border); border-radius:14px 0 0 14px;
+    font-weight:700; color:var(--text-bright);
+  }
+  .compare-table td:nth-child(2) { text-align:center; }
+  .compare-table td:nth-child(3) { text-align:center; }
+  .compare-table td:last-child {
+    border-right:1px solid var(--card-border); border-radius:0 14px 14px 0;
+  }
+  .win { color:var(--me); font-weight:700; }
+  .lose { color:rgba(255,255,255,0.3); }
+  .neutral { color:var(--rival); }
+
+  /* Content Ideas */
+  .ideas-grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(300px,1fr)); gap:20px; }
+  .idea-card {
+    background: var(--card); border:1px solid var(--card-border);
+    border-radius:16px; padding:24px; transition: transform 0.3s, border-color 0.3s;
+  }
+  .idea-card:hover { transform:translateY(-3px); border-color:var(--accent); }
+  .idea-card .idea-category {
+    display:inline-block; padding:4px 12px; border-radius:20px;
+    font-size:0.7rem; font-weight:700; margin-bottom:12px;
+    text-transform:uppercase; letter-spacing:1px;
+  }
+  .idea-card .idea-category.cross { background:rgba(224,64,251,0.15); color:var(--primary); }
+  .idea-card .idea-category.fitness { background:rgba(0,230,118,0.15); color:var(--me); }
+  .idea-card .idea-category.english { background:rgba(0,229,255,0.15); color:var(--accent); }
+  .idea-card .idea-category.male { background:rgba(124,77,255,0.15); color:var(--secondary); }
+  .idea-card .idea-category.travel { background:rgba(255,109,0,0.15); color:var(--rival); }
+  .idea-card h4 { font-size:1rem; font-weight:700; color:var(--text-bright); margin-bottom:8px; }
+  .idea-card p { font-size:0.85rem; color:rgba(255,255,255,0.5); }
+  .idea-card .platform-tags { display:flex; gap:6px; margin-top:12px; }
+  .idea-card .ptag {
+    padding:3px 10px; border-radius:20px; font-size:0.65rem; font-weight:700;
+    background:rgba(255,255,255,0.06); color:rgba(255,255,255,0.4);
+  }
+
+  /* Positioning */
+  .pos-grid { display:grid; grid-template-columns:1fr 60px 1fr; gap:20px; align-items:center; margin-bottom:40px; }
+  .pos-card {
+    background:var(--card); border-radius:20px; padding:32px; text-align:center;
+    border:2px solid transparent;
+  }
+  .pos-card.rival-pos { border-color:rgba(255,109,0,0.3); }
+  .pos-card.me-pos { border-color:rgba(0,230,118,0.3); }
+  .pos-card .pos-label { font-size:0.75rem; font-weight:700; text-transform:uppercase; letter-spacing:2px; margin-bottom:12px; }
+  .pos-card.rival-pos .pos-label { color:var(--rival); }
+  .pos-card.me-pos .pos-label { color:var(--me); }
+  .pos-card .pos-name { font-size:1.8rem; font-weight:900; color:var(--text-bright); margin-bottom:8px; }
+  .pos-card .pos-desc { font-size:0.85rem; color:rgba(255,255,255,0.5); }
+  .pos-card .pos-keywords { display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-top:16px; }
+  .pos-card .pos-kw {
+    padding:5px 14px; border-radius:20px; font-size:0.75rem; font-weight:500;
+  }
+  .pos-card.rival-pos .pos-kw { background:rgba(255,109,0,0.1); color:var(--rival); }
+  .pos-card.me-pos .pos-kw { background:rgba(0,230,118,0.1); color:var(--me); }
+  .pos-vs { font-size:1.5rem; font-weight:900; color:rgba(255,255,255,0.15); text-align:center; }
+
+  /* Strategy Timeline */
+  .timeline { position:relative; padding-left:40px; }
+  .timeline::before {
+    content:''; position:absolute; left:15px; top:0; bottom:0;
+    width:2px; background: linear-gradient(180deg, var(--primary), var(--me));
+  }
+  .tl-item { position:relative; margin-bottom:32px; }
+  .tl-item::before {
+    content:''; position:absolute; left:-29px; top:8px;
+    width:12px; height:12px; border-radius:50%;
+    background:var(--me); border:3px solid var(--bg);
+  }
+  .tl-item .tl-phase {
+    font-size:0.7rem; font-weight:700; text-transform:uppercase;
+    letter-spacing:2px; color:var(--primary); margin-bottom:6px;
+  }
+  .tl-item h4 { font-size:1.1rem; font-weight:700; color:var(--text-bright); margin-bottom:8px; }
+  .tl-item p { font-size:0.88rem; color:rgba(255,255,255,0.5); }
+  .tl-item .tl-actions { margin-top:12px; display:flex; gap:8px; flex-wrap:wrap; }
+  .tl-item .tl-act {
+    padding:5px 14px; border-radius:20px; font-size:0.75rem; font-weight:500;
+    background:rgba(0,230,118,0.1); color:var(--me);
+  }
+
+  /* Bars */
+  .bar-container { margin-bottom:16px; }
+  .bar-label-row { display:flex; justify-content:space-between; margin-bottom:6px; }
+  .bar-label { font-size:0.85rem; font-weight:500; color:var(--text-bright); }
+  .bar-value { font-size:0.85rem; font-weight:700; }
+  .bar-track { height:10px; background:rgba(255,255,255,0.06); border-radius:10px; overflow:hidden; }
+  .bar-fill {
+    height:100%; border-radius:10px; width:0;
+    transition: width 1.5s cubic-bezier(0.25,0.46,0.45,0.94);
+  }
+
+  /* Verdict */
+  .verdict {
+    text-align:center; padding:60px 20px;
+    background: linear-gradient(135deg, rgba(0,230,118,0.08), rgba(0,229,255,0.05));
+    border-radius:24px; border:1px solid rgba(0,230,118,0.2);
+  }
+  .verdict .v-label {
+    font-size:0.75rem; font-weight:700; text-transform:uppercase;
+    letter-spacing:3px; color:var(--me); margin-bottom:16px;
+  }
+  .verdict h2 { font-size:clamp(1.5rem,4vw,2.2rem); font-weight:900; color:var(--text-bright); margin-bottom:16px; }
+  .verdict p { font-size:1rem; color:rgba(255,255,255,0.6); max-width:600px; margin:0 auto; }
+
+  /* Animation */
+  .fade-up { opacity:0; transform:translateY(30px); transition: opacity 0.8s, transform 0.8s; }
+  .fade-up.visible { opacity:1; transform:translateY(0); }
+
+  /* Responsive */
+  @media (max-width:768px) {
+    .profile-grid { grid-template-columns:1fr; }
+    .adv-grid { grid-template-columns:1fr; }
+    .pos-grid { grid-template-columns:1fr; gap:12px; }
+    .pos-vs { display:none; }
+    .compare-table { font-size:0.8rem; }
+    .compare-table td, .compare-table th { padding:10px 12px; }
+    .ideas-grid { grid-template-columns:1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-orbs">
+  <div class="orb"></div><div class="orb"></div><div class="orb"></div><div class="orb"></div>
+</div>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-content fade-up">
+    <div class="badge">Competitive Benchmark Analysis</div>
+    <h1><span class="highlight-rival">릴리약사</span> vs <span class="highlight-me">글로벌 핏 약사</span><br>나만의 경쟁 우위 전략</h1>
+    <p>릴리약사의 약점이 곧 당신의 기회입니다. 이중언어, 피트니스, 크로스컬처 — 그녀가 절대 따라올 수 없는 독보적 포지션을 구축하세요.</p>
+    <div class="hero-tags">
+      <span class="hero-tag rival">릴리약사 @lilly_yaksa</span>
+      <span class="hero-tag me">나 — 글로벌 핏 약사</span>
+    </div>
+  </div>
+</div>
+
+<!-- SECTION 1: 프로필 비교 -->
+<section>
+  <div class="container">
+    <div class="fade-up">
+      <div class="section-label">Profile Comparison</div>
+      <div class="section-title">프로필 비교 분석</div>
+      <div class="section-desc">릴리약사의 현재 포지셔닝과 나의 잠재력을 비교합니다</div>
+    </div>
+
+    <div class="profile-grid fade-up">
+      <div class="card profile-card rival">
+        <div class="avatar">릴리</div>
+        <div class="name">릴리약사 김소정</div>
+        <div class="handle">@lilly_yaksa</div>
+        <div class="tagline">"약사언니" — 쉽고 정직한 건강정보</div>
+        <div class="stats-row">
+          <div class="stat-item">
+            <div class="stat-value rival-c">40만+</div>
+            <div class="stat-label">TikTok</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-value rival-c">2.3만</div>
+            <div class="stat-label">Threads</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-value rival-c">14년+</div>
+            <div class="stat-label">약사 경력</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card profile-card me">
+        <div class="avatar">YOU</div>
+        <div class="name">글로벌 핏 약사</div>
+        <div class="handle">@pharmacistrx</div>
+        <div class="tagline">"이중언어 피트니스 약사" — 글로벌 헬스케어</div>
+        <div class="stats-row">
+          <div class="stat-item">
+            <div class="stat-value" style="color:var(--me)">660</div>
+            <div class="stat-label">Instagram</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-value" style="color:var(--me)">🇦🇺+🇰🇷</div>
+            <div class="stat-label">이중 면허</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-value" style="color:var(--me)">EN+KR</div>
+            <div class="stat-label">이중 언어</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 2: 핵심 비교 -->
+<section>
+  <div class="container">
+    <div class="fade-up">
+      <div class="section-label">Head to Head</div>
+      <div class="section-title">영역별 직접 비교</div>
+      <div class="section-desc">초록색이 당신의 압도적 우위를 보여줍니다</div>
+    </div>
+
+    <div class="card fade-up" style="overflow-x:auto;">
+      <table class="compare-table">
+        <thead>
+          <tr>
+            <th>비교 항목</th>
+            <th>릴리약사</th>
+            <th>나 (글로벌 핏 약사)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>언어</td>
+            <td class="lose">한국어만</td>
+            <td class="win">영어 + 한국어 ✓</td>
+          </tr>
+          <tr>
+            <td>약사 면허</td>
+            <td class="neutral">한국</td>
+            <td class="win">호주 + 한국 ✓</td>
+          </tr>
+          <tr>
+            <td>타겟 시장</td>
+            <td class="lose">한국 내수만</td>
+            <td class="win">글로벌 + 한국 ✓</td>
+          </tr>
+          <tr>
+            <td>피트니스 콘텐츠</td>
+            <td class="lose">없음</td>
+            <td class="win">강점 (몸매 + 지식) ✓</td>
+          </tr>
+          <tr>
+            <td>타겟 성별</td>
+            <td class="lose">여성 전용</td>
+            <td class="win">남녀 모두 ✓</td>
+          </tr>
+          <tr>
+            <td>크로스컬처</td>
+            <td class="lose">없음</td>
+            <td class="win">호주 vs 한국 비교 ✓</td>
+          </tr>
+          <tr>
+            <td>비주얼 훅</td>
+            <td class="neutral">약사언니 이미지</td>
+            <td class="win">동안 + 피트니스 바디 ✓</td>
+          </tr>
+          <tr>
+            <td>영양제 지식</td>
+            <td class="neutral">14년 경력</td>
+            <td class="neutral">전문 약사 자격</td>
+          </tr>
+          <tr>
+            <td>팔로워 규모</td>
+            <td class="neutral">40만+ (TikTok)</td>
+            <td class="lose">660 (성장 중)</td>
+          </tr>
+          <tr>
+            <td>남성 건강</td>
+            <td class="lose">전무</td>
+            <td class="win">블루오션 공략 가능 ✓</td>
+          </tr>
+          <tr>
+            <td>여행 약국 콘텐츠</td>
+            <td class="neutral">일본 약국만</td>
+            <td class="win">호주 + 다국적 ✓</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 3: 6대 압도적 강점 -->
+<section>
+  <div class="container">
+    <div class="fade-up">
+      <div class="section-label">Your Advantages</div>
+      <div class="section-title">릴리약사를 넘는 6대 강점</div>
+      <div class="section-desc">그녀가 절대 따라할 수 없는 당신만의 무기들</div>
+    </div>
+
+    <div class="adv-grid">
+      <div class="adv-card fade-up">
+        <div class="adv-num">01</div>
+        <div class="adv-icon">🌏</div>
+        <h3>이중언어 = 글로벌 시장 독점</h3>
+        <p>영어+한국어로 K-Health, K-Pharmacy 콘텐츠를 제작하면 한국 약사 인플루언서 중 유일하게 글로벌 시장을 공략할 수 있습니다. 경쟁자가 거의 없는 블루오션입니다.</p>
+        <div class="rival-gap"><strong>릴리약사:</strong> 한국어 콘텐츠만 제작. 영어 콘텐츠 제로. 글로벌 K-beauty/K-health 수요를 완전히 놓치는 중</div>
+      </div>
+
+      <div class="adv-card fade-up">
+        <div class="adv-num">02</div>
+        <div class="adv-icon">🇦🇺</div>
+        <h3>호주+한국 이중 약사 면허</h3>
+        <p>"한국 약국 vs 호주 약국 비교", "호주에서 난리난 이 영양제 한국에도 있을까?" — 이런 콘텐츠는 릴리약사가 절대 만들 수 없습니다. 비교 콘텐츠는 바이럴 확률이 극도로 높습니다.</p>
+        <div class="rival-gap"><strong>릴리약사:</strong> 한국 약사 면허만 보유. 일본 약국 방문 콘텐츠가 전부</div>
+      </div>
+
+      <div class="adv-card fade-up">
+        <div class="adv-num">03</div>
+        <div class="adv-icon">💪</div>
+        <h3>피트니스 + 약사 = 블루오션</h3>
+        <p>"약사가 분석한 프로틴 TOP 3", "근성장 보충제 팩트체크", "다이어트 보조제 효과 분석" — 약사 인플루언서 중 아무도 공략하지 않는 미개척 시장입니다. 탄탄한 몸매가 살아있는 증거(Social Proof)입니다.</p>
+        <div class="rival-gap"><strong>릴리약사:</strong> 운동/피트니스 관련 콘텐츠 전무. 영양제+피부+여성건강에만 집중</div>
+      </div>
+
+      <div class="adv-card fade-up">
+        <div class="adv-num">04</div>
+        <div class="adv-icon">✨</div>
+        <h3>비주얼 차별화 (동안 + 핏 바디)</h3>
+        <p>숏폼에서 첫 1초가 모든 것을 결정합니다. 동안 외모 + 탄탄한 몸매는 스크롤을 멈추게 하는 강력한 훅(Hook)입니다. 릴리약사의 "약사언니"와 완전히 다른 비주얼 포지셔닝이 가능합니다.</p>
+        <div class="rival-gap"><strong>릴리약사:</strong> 전문적이고 따뜻한 "약사언니" 이미지. 피트니스/라이프스타일 요소 부재</div>
+      </div>
+
+      <div class="adv-card fade-up">
+        <div class="adv-num">05</div>
+        <div class="adv-icon">👫</div>
+        <h3>남녀 모두 타겟 = 시장 2배</h3>
+        <p>릴리약사는 여성건강(여성유산균, 호르몬, 크랜베리)에 올인하여 남성 오디언스를 완전히 놓쳤습니다. 피트니스 콘텐츠로 남성 팔로워까지 확보하면 잠재 시장이 2배로 커집니다.</p>
+        <div class="rival-gap"><strong>릴리약사:</strong> 타겟이 25-45세 여성에 한정. 남성 건강 콘텐츠 제로</div>
+      </div>
+
+      <div class="adv-card fade-up">
+        <div class="adv-num">06</div>
+        <div class="adv-icon">🔥</div>
+        <h3>크로스컬처 = 바이럴 공식</h3>
+        <p>"Australian pharmacist reacts to Korean pharmacy", "한국 약사가 호주 약국 가면 생기는 일" — 두 문화를 넘나드는 콘텐츠는 틱톡 알고리즘이 좋아하는 Curiosity Gap을 자연스럽게 만듭니다.</p>
+        <div class="rival-gap"><strong>릴리약사:</strong> 크로스컬처 콘텐츠 없음. 한국 약국 제품 리뷰에 한정</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 4: 바이럴 가능성 비교 -->
+<section>
+  <div class="container">
+    <div class="fade-up">
+      <div class="section-label">Viral Potential</div>
+      <div class="section-title">콘텐츠 카테고리별 바이럴 가능성</div>
+      <div class="section-desc">릴리약사 대비 당신의 콘텐츠가 더 높은 바이럴 잠재력을 가진 영역</div>
+    </div>
+
+    <div class="card fade-up">
+      <div class="bar-container">
+        <div class="bar-label-row">
+          <span class="bar-label">🌏 크로스컬처 비교 콘텐츠</span>
+          <span class="bar-value" style="color:var(--me)">95%</span>
+        </div>
+        <div class="bar-track"><div class="bar-fill" data-width="95" style="background:linear-gradient(90deg,var(--me),var(--accent));"></div></div>
+      </div>
+      <div class="bar-container">
+        <div class="bar-label-row">
+          <span class="bar-label">💪 피트니스 + 약사 콘텐츠</span>
+          <span class="bar-value" style="color:var(--me)">90%</span>
+        </div>
+        <div class="bar-track"><div class="bar-fill" data-width="90" style="background:linear-gradient(90deg,var(--me),#69F0AE);"></div></div>
+      </div>
+      <div class="bar-container">
+        <div class="bar-label-row">
+          <span class="bar-label">🇬🇧 영어 약사 콘텐츠</span>
+          <span class="bar-value" style="color:var(--accent)">88%</span>
+        </div>
+        <div class="bar-track"><div class="bar-fill" data-width="88" style="background:linear-gradient(90deg,var(--accent),var(--primary));"></div></div>
+      </div>
+      <div class="bar-container">
+        <div class="bar-label-row">
+          <span class="bar-label">👨 남성 건강 콘텐츠</span>
+          <span class="bar-value" style="color:var(--secondary)">85%</span>
+        </div>
+        <div class="bar-track"><div class="bar-fill" data-width="85" style="background:linear-gradient(90deg,var(--secondary),var(--primary));"></div></div>
+      </div>
+      <div class="bar-container">
+        <div class="bar-label-row">
+          <span class="bar-label">💊 일반 영양제 리뷰 (릴리약사 강세)</span>
+          <span class="bar-value" style="color:var(--rival)">40%</span>
+        </div>
+        <div class="bar-track"><div class="bar-fill" data-width="40" style="background:linear-gradient(90deg,var(--rival),#FF9100);"></div></div>
+      </div>
+      <div class="bar-container">
+        <div class="bar-label-row">
+          <span class="bar-label">🩺 여성건강 (릴리약사 독점)</span>
+          <span class="bar-value" style="color:var(--rival)">25%</span>
+        </div>
+        <div class="bar-track"><div class="bar-fill" data-width="25" style="background:linear-gradient(90deg,var(--rival),#FFAB40);"></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 5: 콘텐츠 아이디어 -->
+<section>
+  <div class="container">
+    <div class="fade-up">
+      <div class="section-label">Content Ideas</div>
+      <div class="section-title">릴리약사가 못 하는 바이럴 콘텐츠</div>
+      <div class="section-desc">당신만이 만들 수 있는 독점 콘텐츠 아이디어</div>
+    </div>
+
+    <div class="ideas-grid">
+      <div class="idea-card fade-up">
+        <div class="idea-category cross">크로스컬처</div>
+        <h4>한국 vs 호주 약국 가격 비교</h4>
+        <p>같은 성분 영양제가 양국에서 얼마나 다른지 직접 비교. 가격 차이에 시청자들이 충격받는 리액션 유도</p>
+        <div class="platform-tags"><span class="ptag">릴스</span><span class="ptag">틱톡</span></div>
+      </div>
+
+      <div class="idea-card fade-up">
+        <div class="idea-category cross">크로스컬처</div>
+        <h4>호주 약사가 한국 약국 투어하면?</h4>
+        <p>호주에서는 처방전 필요한 약이 한국에서는 OTC? 두 나라 약국 시스템 차이를 재미있게 풀기</p>
+        <div class="platform-tags"><span class="ptag">틱톡</span><span class="ptag">릴스</span></div>
+      </div>
+
+      <div class="idea-card fade-up">
+        <div class="idea-category fitness">피트니스</div>
+        <h4>약사가 분석한 프로틴 TOP 5</h4>
+        <p>성분표를 약사 시각으로 분석. 첨가물, 실제 단백질 함량, 가성비까지 팩트체크</p>
+        <div class="platform-tags"><span class="ptag">틱톡</span><span class="ptag">릴스</span></div>
+      </div>
+
+      <div class="idea-card fade-up">
+        <div class="idea-category fitness">피트니스</div>
+        <h4>운동 전후 영양제 약사 추천</h4>
+        <p>BCAA vs EAA, 크레아틴 타이밍, 글루타민 효과 등 운동하는 약사가 직접 검증</p>
+        <div class="platform-tags"><span class="ptag">릴스</span><span class="ptag">틱톡</span></div>
+      </div>
+
+      <div class="idea-card fade-up">
+        <div class="idea-category english">영어 콘텐츠</div>
+        <h4>Korean Pharmacist's Top Picks</h4>
+        <p>영어로 한국 약국 추천템 소개. K-beauty 관심 있는 글로벌 시청자 타겟</p>
+        <div class="platform-tags"><span class="ptag">TikTok Global</span></div>
+      </div>
+
+      <div class="idea-card fade-up">
+        <div class="idea-category english">영어 콘텐츠</div>
+        <h4>Pharmacy Differences: AUS vs KR</h4>
+        <p>영어권 시청자를 위한 양국 약국 비교. 글로벌 알고리즘 타기 좋은 호기심 자극 콘텐츠</p>
+        <div class="platform-tags"><span class="ptag">TikTok Global</span><span class="ptag">Reels</span></div>
+      </div>
+
+      <div class="idea-card fade-up">
+        <div class="idea-category male">남성 건강</div>
+        <h4>탈모 영양제 약사 팩트체크</h4>
+        <p>비오틴, 쏘팔메토, 아연 — 진짜 효과 있는 건 뭘까? 약사가 논문 기반으로 분석</p>
+        <div class="platform-tags"><span class="ptag">릴스</span><span class="ptag">틱톡</span></div>
+      </div>
+
+      <div class="idea-card fade-up">
+        <div class="idea-category male">남성 건강</div>
+        <h4>남자 피부 관리 약국 꿀템</h4>
+        <p>남성 시청자가 많이 찾지만 약사 인플루언서는 아무도 안 다루는 영역</p>
+        <div class="platform-tags"><span class="ptag">틱톡</span><span class="ptag">릴스</span></div>
+      </div>
+
+      <div class="idea-card fade-up">
+        <div class="idea-category travel">여행 약국</div>
+        <h4>호주 약국에서 꼭 사야할 5가지</h4>
+        <p>릴리약사는 일본 약국만 다룸. 호주 약국은 당신만의 독점 영역</p>
+        <div class="platform-tags"><span class="ptag">릴스</span><span class="ptag">틱톡</span></div>
+      </div>
+
+      <div class="idea-card fade-up">
+        <div class="idea-category fitness">피트니스</div>
+        <h4>다이어트 보조제 진짜 효과?</h4>
+        <p>가르시니아, 카르니틴, CLA 등 약사가 논문 근거로 팩트체크. 핏한 몸매가 설득력을 더함</p>
+        <div class="platform-tags"><span class="ptag">틱톡</span><span class="ptag">릴스</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 6: 포지셔닝 -->
+<section>
+  <div class="container">
+    <div class="fade-up">
+      <div class="section-label">Positioning</div>
+      <div class="section-title">포지셔닝 전략</div>
+      <div class="section-desc">겹치지 않으면서 더 넓은 오디언스를 잡는 독보적 포지션</div>
+    </div>
+
+    <div class="pos-grid fade-up">
+      <div class="pos-card rival-pos">
+        <div class="pos-label">릴리약사</div>
+        <div class="pos-name">"약사언니"</div>
+        <div class="pos-desc">한국 여성을 위한 영양제·피부 전문 약사</div>
+        <div class="pos-keywords">
+          <span class="pos-kw">한국어</span>
+          <span class="pos-kw">여성건강</span>
+          <span class="pos-kw">영양제</span>
+          <span class="pos-kw">약국꿀템</span>
+        </div>
+      </div>
+      <div class="pos-vs">VS</div>
+      <div class="pos-card me-pos">
+        <div class="pos-label">나</div>
+        <div class="pos-name">"글로벌 핏 약사"</div>
+        <div class="pos-desc">호주+한국 이중언어 피트니스 약사</div>
+        <div class="pos-keywords">
+          <span class="pos-kw">이중언어</span>
+          <span class="pos-kw">피트니스</span>
+          <span class="pos-kw">크로스컬처</span>
+          <span class="pos-kw">남녀 모두</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 타겟 오디언스 비교 -->
+    <div class="card fade-up" style="margin-top:30px;">
+      <h3 style="font-size:1.1rem; font-weight:700; color:var(--text-bright); margin-bottom:20px;">타겟 오디언스 비교</h3>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:20px;">
+        <div style="padding:20px; background:rgba(255,109,0,0.05); border-radius:14px; border:1px solid rgba(255,109,0,0.15);">
+          <div style="font-size:0.8rem; font-weight:700; color:var(--rival); margin-bottom:10px;">릴리약사의 오디언스</div>
+          <div style="font-size:0.85rem; color:rgba(255,255,255,0.6); line-height:1.8;">
+            • 25-45세 한국 여성<br>
+            • 영양제에 관심 있는 건강 소비자<br>
+            • 약국 쇼핑을 즐기는 여성<br>
+            • 한국어 사용자만
+          </div>
+        </div>
+        <div style="padding:20px; background:rgba(0,230,118,0.05); border-radius:14px; border:1px solid rgba(0,230,118,0.15);">
+          <div style="font-size:0.8rem; font-weight:700; color:var(--me); margin-bottom:10px;">나의 잠재 오디언스</div>
+          <div style="font-size:0.85rem; color:rgba(255,255,255,0.6); line-height:1.8;">
+            • 20-40세 남녀 모두<br>
+            • 피트니스 + 건강에 관심 있는 MZ세대<br>
+            • 해외 거주 한국인 / 교포<br>
+            • K-Health에 관심 있는 영어권 시청자<br>
+            • 호주 여행/이민 준비자
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 7: 실행 로드맵 -->
+<section>
+  <div class="container">
+    <div class="fade-up">
+      <div class="section-label">Action Roadmap</div>
+      <div class="section-title">3개월 실행 로드맵</div>
+      <div class="section-desc">릴리약사 벤치마킹 기반 단계별 성장 전략</div>
+    </div>
+
+    <div class="card fade-up">
+      <div class="timeline">
+        <div class="tl-item">
+          <div class="tl-phase">Month 1 — 포지션 확립</div>
+          <h4>크로스컬처 콘텐츠로 차별화 선언</h4>
+          <p>"호주 약사가 한국 약국 리뷰" 시리즈로 시작. 릴리약사와 겹치지 않는 독자 영역을 먼저 확보합니다. 영어+한국어 혼합 릴스/틱톡으로 알고리즘 2개 시장 동시 공략.</p>
+          <div class="tl-actions">
+            <span class="tl-act">한국 vs 호주 비교 릴스 8개</span>
+            <span class="tl-act">영어 틱톡 4개</span>
+            <span class="tl-act">피트니스 훅 영상 4개</span>
+          </div>
+        </div>
+
+        <div class="tl-item">
+          <div class="tl-phase">Month 2 — 니치 강화</div>
+          <h4>피트니스 약사 브랜딩 본격화</h4>
+          <p>운동 영양제 팩트체크 시리즈로 남성 팔로워 유입 시작. "약사의 하루 루틴" 라이프스타일 콘텐츠로 친밀감 구축. 릴리약사의 영양제 리뷰를 피트니스 관점에서 재해석.</p>
+          <div class="tl-actions">
+            <span class="tl-act">프로틴/보충제 리뷰 6개</span>
+            <span class="tl-act">약사 루틴 Vlog 4개</span>
+            <span class="tl-act">남성 건강 콘텐츠 4개</span>
+          </div>
+        </div>
+
+        <div class="tl-item">
+          <div class="tl-phase">Month 3 — 폭발 성장</div>
+          <h4>바이럴 콘텐츠 + 커뮤니티 구축</h4>
+          <p>1~2개월 데이터 기반으로 가장 반응 좋았던 카테고리에 올인. 팔로워 참여형 콘텐츠(Q&A, 투표)로 인게이지먼트 극대화. 릴리약사가 못 하는 영어 콘텐츠로 글로벌 바이럴 시도.</p>
+          <div class="tl-actions">
+            <span class="tl-act">바이럴 후보 콘텐츠 10개+</span>
+            <span class="tl-act">팔로워 Q&A 시리즈</span>
+            <span class="tl-act">콜라보 DM 시작</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- VERDICT -->
+<section>
+  <div class="container">
+    <div class="verdict fade-up">
+      <div class="v-label">Final Strategy</div>
+      <h2>릴리약사와 싸우지 마세요.<br>그녀가 없는 곳에서 1등 하세요.</h2>
+      <p>이중언어, 피트니스, 크로스컬처 — 이 세 가지는 릴리약사가 가질 수 없는 당신만의 자산입니다. 같은 시장에서 경쟁하지 말고, 더 넓은 시장을 새로 만드세요. 당신의 시장에서는 당신이 1등입니다.</p>
+    </div>
+  </div>
+</section>
+
+<div style="height:60px;"></div>
+
+<script>
+  // Scroll Animation
+  const obs = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if(e.isIntersecting) { e.target.classList.add('visible'); } });
+  }, { threshold:0.15 });
+  document.querySelectorAll('.fade-up').forEach(el => obs.observe(el));
+
+  // Animated Bars
+  const barObs = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if(e.isIntersecting) {
+        e.target.querySelectorAll('.bar-fill').forEach(bar => {
+          bar.style.width = bar.dataset.width + '%';
+        });
+      }
+    });
+  }, { threshold:0.3 });
+  document.querySelectorAll('.bar-track').forEach(el => barObs.observe(el.parentElement));
+</script>
+</body>
+</html>
